@@ -1,6 +1,6 @@
 ---
-title: "Independent Team Development — Prerequisites for Radical Autonomy"
-description: "What if a team could ship working software to users without synchronising with any other team first, and the result was faster delivery with lower overhead? That is the bet. This post explores what changed, the two models that emerged in 2026, and the specific prerequisites that must be in place to make radical team autonomy viable."
+title: "Don't Ask, Just Ship: The Infrastructure of Autonomous Teams"
+description: "Teams are spending more time coordinating than building. The bet of independent team development is that rework is cheaper than coordination — but only when the right infrastructure is in place. This article explores what changed, the two competing models, and the four prerequisites that make radical autonomy viable."
 author: "Robert Porsch"
 date: "2026-11-29"
 categories:
@@ -33,7 +33,7 @@ For decades, software engineering rested on assumptions that were stable for fif
 
 By now end of 2026, all four assumptions are basically broken.
 
-Code generation via AI became cheap enough that engineering time is no longer the bottleneck. Human attention for verification is the new constraint. David @dzhng puts it directly: *"If the goal is still to read every line of code, quality degrades toward zero as generation outpaces review"* [@dzhng2026].
+Code generation via AI became cheap enough that engineering time is no longer the bottleneck. Human attention for verification is the new constraint. David [\@dzhng](https://x.com/dzhng) puts it directly: *"If the goal is still to read every line of code, quality degrades toward zero as generation outpaces review"* [@dzhng2026].
 
 At the same time, we are starting to recognise that code does not need to be read to be trusted. It needs to be verifiable through tests, type checks, and automated assertions. We already ship code we never read, for example every imported dependency, every transitive package. The shift is from tolerating that gap to designing for it deliberately.
 
@@ -92,7 +92,7 @@ You cannot trust a change from another team unless you can verify it automatical
 
 **Concrete test**: can a change that crosses a team boundary be detected and validated without a human reading the diff? If not, you cannot ship independently yet.
 
-**A note on decision records**: when teams stop reading each other's code, they need structured records of *why* decisions were made. David @dzhng's formulation: every choice where the spec was silent gets recorded, ranked by confidence. The entries the author is least confident in come first [@dzhng2026]. The audit pass must be independent and cannot change the code, because if it could fix things, it would optimise for a clean report instead of an honest one.
+**A note on decision records**: when teams stop reading each other's code, they need structured records of *why* decisions were made. David [\@dzhng](https://x.com/dzhng)'s formulation: every choice where the spec was silent gets recorded, ranked by confidence. The entries the author is least confident in come first [@dzhng2026]. The audit pass must be independent and cannot change the code, because if it could fix things, it would optimise for a clean report instead of an honest one.
 
 ### 2. Automated Feedback Loops at Every Latency Level
 

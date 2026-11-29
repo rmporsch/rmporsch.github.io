@@ -8,6 +8,8 @@ categories:
   - teams
   - autonomy
 bibliography: references.bib
+image: images/independent-team-development-infographic.png
+image-alt: "A high-level infographic showing a team shipping a change, verification before merge or after deploy, and the four prerequisites required for independent team development."
 ---
 
 I have noticed something frustrating over the last couple of months. Developer teams are spending more and more time coordinating instead of building. More meetings, more review cycles, more approval chains, more "let me check with X first." The actual work of making software becomes the minority of the day. The coordination becomes the job.
@@ -30,6 +32,8 @@ Instead of everyone agreeing on a change before it happens, one team makes the c
 ## What Changed and Why Now
 
 For decades, software engineering rested on assumptions that were stable for fifty years. Code was expensive to write [@brooks1975]. Code had to be read by humans to be trusted. Rework was the primary cost to avoid. Coordination was achieved through communication.
+
+![Independent team development: teams act independently while verification catches the consequences](images/independent-team-development-infographic.png){#fig-independent-teams width="100%"}
 
 By now end of 2026, all four assumptions are basically broken.
 

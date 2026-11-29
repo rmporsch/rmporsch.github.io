@@ -202,6 +202,16 @@ div.csl-indent {
 <section id="what-changed-and-why-now" class="level2">
 <h2 class="anchored" data-anchor-id="what-changed-and-why-now">What Changed and Why Now</h2>
 <p>For decades, software engineering rested on assumptions that were stable for fifty years. Code was expensive to write <span class="citation" data-cites="brooks1975">(<a href="#ref-brooks1975" role="doc-biblioref">Jr. 1975</a>)</span>. Code had to be read by humans to be trusted. Rework was the primary cost to avoid. Coordination was achieved through communication.</p>
+<div id="fig-independent-teams" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-independent-teams-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/independent-team-development-infographic.png" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-independent-teams-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Independent team development: teams act independently while verification catches the consequences
+</figcaption>
+</figure>
+</div>
 <p>By now end of 2026, all four assumptions are basically broken.</p>
 <p>Code generation via AI became cheap enough that engineering time is no longer the bottleneck. Human attention for verification is the new constraint. If the goal is still to read every line of code, quality degrades toward zero as generation outpaces review.</p>
 <p>At the same time, we are starting to recognise that code does not need to be read to be trusted. It needs to be verifiable through tests, type checks, and automated assertions. We already ship code we never read, for example every imported dependency, every transitive package. The shift is from tolerating that gap to designing for it deliberately.</p>

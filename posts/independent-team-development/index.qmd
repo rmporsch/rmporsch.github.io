@@ -1,6 +1,6 @@
 ---
 title: "Don't Ask, Just Ship: The Infrastructure of Autonomous Teams"
-description: "Teams are spending more time coordinating than building. The bet of independent team development is that rework is cheaper than coordination — but only when the right infrastructure is in place. This article explores what changed, the two competing models, and the four prerequisites that make radical autonomy viable."
+description: "Teams are spending more time coordinating than building. The bet of independent team development is that rework is cheaper than coordination but only when the right infrastructure is in place. This article explores what changed, the two competing models, and the four prerequisites that make radical autonomy viable."
 author: "Robert Porsch"
 date: "2026-11-29"
 categories:

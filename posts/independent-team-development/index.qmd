@@ -1,0 +1,149 @@
+---
+title: "Independent Team Development — Prerequisites for Radical Autonomy"
+description: "What if a team could ship working software to users without synchronising with any other team first, and the result was faster delivery with lower overhead? That is the bet. This post explores what changed, the two models that emerged in 2026, and the specific prerequisites that must be in place to make radical team autonomy viable."
+author: "Robert Porsch"
+date: "2026-11-29"
+categories:
+  - engineering-management
+  - teams
+  - autonomy
+bibliography: references.bib
+---
+
+I have noticed something frustrating over the last couple of months. Developer teams are spending more and more time coordinating instead of building. More meetings, more review cycles, more approval chains, more "let me check with X first." The actual work of making software becomes the minority of the day. The coordination becomes the job.
+
+However, what if teams could ship without synchronising with anyone first?
+No design reviews with other teams. No shared roadmap planning. No advance warning before a change. The team decides. The team builds. The team ships. Other teams find out about the change downstream: when they pull the latest code, when their CI runs against it, or when the feature appears in production behind a flag.
+
+The risk, obviously, is rework. If team A changes the database schema and team B was building a dashboard on the old model, someone has to reconcile. However, the bet is that the cost of that rework is now lower than the cost of the upfront coordination it replaces.
+
+I am clearly not alone with this frustration and over the last couple of months I noticed that multiple organisations independently tested that bet and found it can hold, but only when specific enabling conditions are in place.
+
+## The Basic Idea
+
+Think of it like a busy restaurant kitchen. One chef starts plating a dish. The other stations see what comes through the pass and adjust. They do not stop everything to agree on plating order before service starts. Coordination happens through the output itself, not through a meeting about the output.
+
+Instead of everyone agreeing on a change before it happens, one team makes the change and the system detects conflicts automatically [@lethain2026]. The process burden moves from human meetings to automated verification. You are not removing process. You are changing what kind of process you rely on.
+
+"Verification" in this context is concrete: a multi-layer system where each layer catches what the layer above misses. Pre-push hooks check cross-boundary violations locally. CI runs integration and contract tests. Runtime checks exercise the running application. And formal methods prove properties about critical paths. The goal is that a change crossing team boundaries is validated before it reaches other teams, without a human reading the diff. It is not one thing. It is a stack.
+
+## What Changed and Why Now
+
+For decades, software engineering rested on assumptions that were stable for fifty years. Code was expensive to write [@brooks1975]. Code had to be read by humans to be trusted. Rework was the primary cost to avoid. Coordination was achieved through communication.
+
+By now end of 2026, all four assumptions are basically broken.
+
+Code generation via AI became cheap enough that engineering time is no longer the bottleneck. Human attention for verification is the new constraint. David @dzhng puts it directly: *"If the goal is still to read every line of code, quality degrades toward zero as generation outpaces review"* [@dzhng2026].
+
+At the same time, we are starting to recognise that code does not need to be read to be trusted. It needs to be verifiable through tests, type checks, and automated assertions. We already ship code we never read, for example every imported dependency, every transitive package. The shift is from tolerating that gap to designing for it deliberately.
+
+When agents generate code faster than humans can review it, the economics invert: coordination delay becomes more expensive than rewriting something that conflicts. Rework is cheap. Waiting is not.
+
+What has not changed is just as important. Humans must still set direction. All models require humans to define goals and make binding decisions. Irreversible actions (payments, data model changes) still need hard gates. Verification infrastructure is not free. SpaceXSI reportedly spends 70% of tokens on verification [@tan2026]. And organisational misalignment kills velocity regardless of tooling.
+
+## The Two Models
+
+Overall it seems that organisations are converging on the same strategic answer while disagreeing on implementation. The models split, at least at the moment, cleanly on one question: *when* does verification run?
+
+### Model A: Verify-Before-Merge
+
+This model verifies every change against the system before it reaches production. It is the dominant approach, proven at Imprint (fintech, ~700 engineers), SpaceXSI (lab environment), and Uber (thousands of engineers, 3,600+ agent skills) [@lethain2026; @lethain2026a; @tan2026; @uber2026].
+
+Within this model, two approaches have emerged:
+
+The **team-centric approach** (Imprint's Explorer Pattern) works like this [@lethain2026].
+
+A single team volunteers as the "explorer." They pick a problem, get a named sponsor with authority to make binding decisions, and build a working solution. Every pull request ships with verification artifacts: test results, screenshots of the running feature, or a verification file documenting what was checked and what could not be verified. Reviewers assess strategy and risk, not every line of code.
+
+The explorer publicly tracks progress. Other teams see changes coming and can adapt before the explorer finishes. When the explorer ships, a reconciliation phase begins: other teams update their code to match, the system learns from any integration issues, and the explorer's verification artifacts become permanent checks that prevent the same conflict from recurring.
+
+A cloud agent fleet runs alongside the human team. It picks up CI failures, merge conflicts, and code review comments automatically, freeing humans to focus on direction and tradeoffs. At peak, Imprint reached 170 PRs per week per engineer with this model.
+
+The verification infrastructure itself is a shared investment. A platform or infrastructure team maintains the verification layers, while individual teams contribute specific lint rules and checks as they encounter recurring issues. SpaceXSI's trajectory from 7 to 167 rules shows how this compounds over time.
+
+The **codebase-centric approach** (SpaceXSI's Software Factory, Uber's agent platform): the codebase itself is designed for independent verification. Code is structured into domain-specific black boxes with well-defined seams and sensors. Human oversight shifts from reading code to reading decisions, traces, and invariant checks. Every recurring correction becomes a deterministic lint rule. SpaceXSI went from 7 rules in July to 167 by November [@tan2026]. Uber's AI Context Graph (24 million nodes, 80 million edges) lets agents query production state directly rather than exercising a local sandbox.
+
+These are not competing approaches. They are complementary. The team-centric approach solves the *social* problem of independent development (who decides, who reconciles, how trust is built). The codebase-centric approach solves the *technical* problem (seams, sensors, deterministic checks). We likely need both.
+
+Key metrics across this model: Imprint reached 200-400 deploys per week. SpaceXSI reached 11,000 PRs per month per team with a 0.5% revert rate. Uber reached 30,000+ agent skill executions per day with cost per session down 52% from peak.
+
+### Model B: Verify-After-Deploy (Stigmergy)
+
+Spawn's model is the radical alternative. There are no pull requests. Agents change production code directly. The shared codebase *is* the coordination mechanism. If a change conflicts, it does not compile [@spawn2026].
+
+The critical distinction: verification runs *after* deploy, not before. The full test suite executes every 15 minutes against live code. "It broke in the last 15 minutes" is enough for an agent to find and fix the problem. Spawn processes 77,000 changes per month with 10 people. Revert rate: 0.9%.
+
+This only works if agents are fast and always there. A broken change at 2am on Christmas does not wake a human. Two catches: currently only one frontier model (Anthropic's Fable) has the long-term coherence this requires. And the token bill is approximately $3.1 million per month, roughly 30× payroll for a 10-person team.
+
+### Where the Models Agree
+
+Despite their differences, both models converge on the same four prerequisites. The disagreement is about how tight verification must be and when it runs, not whether it is necessary.
+
+
+## The Prerequisites
+
+These are not arbitrary. Each exists because a traditional assumption no longer holds and something must replace it.
+
+### 1. Automated Verification at Integration Boundaries
+
+*The broken assumption: code must be read by humans to be trusted.*
+
+You cannot trust a change from another team unless you can verify it automatically. This means a multi-layer system where each layer catches what the layer above misses: API constraints and codebase design (make bad choices hard to express), static analysis and lint rules (deterministic checks that fire on every change), runtime verification (the agent exercises the running application), and formal verification (proving properties about code, now accessible because AI cut the cost of writing proofs).
+
+**Concrete test**: can a change that crosses a team boundary be detected and validated without a human reading the diff? If not, you cannot ship independently yet.
+
+**A note on decision records**: when teams stop reading each other's code, they need structured records of *why* decisions were made. David @dzhng's formulation: every choice where the spec was silent gets recorded, ranked by confidence. The entries the author is least confident in come first [@dzhng2026]. The audit pass must be independent and cannot change the code, because if it could fix things, it would optimise for a clean report instead of an honest one.
+
+### 2. Automated Feedback Loops at Every Latency Level
+
+*The broken assumption: coordination is achieved through communication.*
+
+Independent teams need feedback loops that catch conflicts without requiring cross-team conversation. This can include: pre-push loops (sub-second, catching cross-boundary violations locally), CI loops (minutes, catching integration issues in a shared environment), integration loops (hours, testing cross-team changes together), and production observability (continuous, catching real-user impact).
+
+**Concrete test**: when team A's independent work conflicts with team B's domain, does the pipeline detect it automatically and make it visible within minutes (not days)? If not, the loops are not ready.
+
+### 3. Well-Defined Team Domains
+
+*The broken assumption: teams aligned through org structure can coordinate through communication.*
+
+Teams can only work independently if their work can be integrated without negotiation. This requires contract-defined interfaces between team-owned modules and organisational alignment. Conway's Law means every team boundary that does not map to a clean system boundary becomes an integration nightmare.
+
+**Feature flags and dark launches are a critical operational requirement here.** Independent teams need to ship code to production without affecting users until the feature is ready. This changes how releases are planned, how rollouts are phased, and how risk is communicated. If dark launch infrastructure is missing, the first integration test your teams run will be a production incident.
+
+**Concrete test**: can you draw a box around each team's domain, and are all cross-box interactions mediated by well-defined APIs, not shared databases, shared configuration, or Slack conversations?
+
+### 4. System-Level Accountability for Errors
+
+*The broken assumption: errors are the fault of the author.*
+
+When an independent team's work causes an error, responsibility rests with the *system*, not the team. The fix must improve the verification pipeline to detect this class of error in future, improve monitoring to catch it earlier next time, and improve CI/CD to prevent deployment of this class of error [@lethain2026a].
+
+This is what makes radical independence sustainable. If every integration failure leads to system improvement rather than blame, the system gets stronger over time. If integration failures become occasions for pointing fingers, the model collapses. Teams stop exploring and revert to multi-primary safety.
+
+**Concrete test**: when a cross-team integration breaks, does the response start with "what should the system have caught?" or "whose fault was this?"
+
+
+## Where to Start
+
+I do not think we need all four prerequisites before beginning. SpaceX made this work starting with prerequisite 1, automated verification at integration boundaries, and built the rest over time.
+
+The minimum viable version is a solid CI with contract tests at team boundaries, domain-ownership mapped to teams, and a policy that the system catches cross-team conflicts (not a human). I do not think you need Spawn's $3.1M/month infrastructure. You do not need a cloud agent fleet. But you do need the first concrete test from each prerequisite.
+
+**Failure modes I would watch for**:
+- Teams ship breaking changes with no reconciliation plan.
+- The social contract breaks and blame replaces system improvement.
+- Two explorers ship simultaneously and produce incompatible changes.
+- Verification infrastructure does not keep pace with exploration speed.
+
+
+## The Fundamental Tradeoff
+
+There is no free lunch. The choice between verify-before-merge and verify-after-deploy is a choice about where to accept risk:
+
+| If you prioritise... | Choose... |
+|---|---|
+| Safety, compliance, predictable quality | Verify-before-merge (Model A) |
+| Maximum velocity, small teams, high risk tolerance | Verify-after-deploy (Model B) |
+| Infrastructure cost control | Model A with cost optimisation (Uber demonstrated 52% cost reduction) |
+
+The core tension that runs through everything: coordination delay versus rework cost. Coordination is cheaper when the change touches shared infrastructure or involves irreversible decisions. Rework is cheaper when the change is isolated, verification is strong, and the cost of delaying the team is higher than the cost of rewriting later. There is no universal threshold. It must be evaluated per project.

@@ -8,9 +8,9 @@
 
 <meta name="author" content="Robert Porsch">
 <meta name="dcterms.date" content="2026-11-29">
-<meta name="description" content="What if a team could ship working software to users without synchronising with any other team first, and the result was faster delivery with lower overhead? That is the bet. This post explores what changed, the two models that emerged in 2026, and the specific prerequisites that must be in place to make radical team autonomy viable.">
+<meta name="description" content="Teams are spending more time coordinating than building. The bet of independent team development is that rework is cheaper than coordination — but only when the right infrastructure is in place. This article explores what changed, the two competing models, and the four prerequisites that make radical autonomy viable.">
 
-<title>Independent Team Development — Prerequisites for Radical Autonomy – Robert’s Blog</title>
+<title>Don’t Ask, Just Ship: The Infrastructure of Autonomous Teams – Robert's Blog</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -143,10 +143,10 @@ div.csl-indent {
 <header id="title-block-header" class="quarto-title-block default page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
     <div class="quarto-title column-body">
-      <h1 class="title">Independent Team Development — Prerequisites for Radical Autonomy</h1>
+      <h1 class="title">Don’t Ask, Just Ship: The Infrastructure of Autonomous Teams</h1>
                   <div>
         <div class="description">
-          What if a team could ship working software to users without synchronising with any other team first, and the result was faster delivery with lower overhead? That is the bet. This post explores what changed, the two models that emerged in 2026, and the specific prerequisites that must be in place to make radical team autonomy viable.
+          Teams are spending more time coordinating than building. The bet of independent team development is that rework is cheaper than coordination — but only when the right infrastructure is in place. This article explores what changed, the two competing models, and the four prerequisites that make radical autonomy viable.
         </div>
       </div>
                           <div class="quarto-categories">
@@ -203,7 +203,7 @@ div.csl-indent {
 <h2 class="anchored" data-anchor-id="what-changed-and-why-now">What Changed and Why Now</h2>
 <p>For decades, software engineering rested on assumptions that were stable for fifty years. Code was expensive to write <span class="citation" data-cites="brooks1975">(<a href="#ref-brooks1975" role="doc-biblioref">Jr. 1975</a>)</span>. Code had to be read by humans to be trusted. Rework was the primary cost to avoid. Coordination was achieved through communication.</p>
 <p>By now end of 2026, all four assumptions are basically broken.</p>
-<p>Code generation via AI became cheap enough that engineering time is no longer the bottleneck. Human attention for verification is the new constraint. David <span class="citation" data-cites="dzhng">(<a href="#ref-dzhng" role="doc-biblioref"><strong>dzhng?</strong></a>)</span> puts it directly: <em>“If the goal is still to read every line of code, quality degrades toward zero as generation outpaces review”</em> <span class="citation" data-cites="dzhng2026">(<a href="#ref-dzhng2026" role="doc-biblioref"><span class="nocase">@dzhng</span> 2026</a>)</span>.</p>
+<p>Code generation via AI became cheap enough that engineering time is no longer the bottleneck. Human attention for verification is the new constraint. If the goal is still to read every line of code, quality degrades toward zero as generation outpaces review.</p>
 <p>At the same time, we are starting to recognise that code does not need to be read to be trusted. It needs to be verifiable through tests, type checks, and automated assertions. We already ship code we never read, for example every imported dependency, every transitive package. The shift is from tolerating that gap to designing for it deliberately.</p>
 <p>When agents generate code faster than humans can review it, the economics invert: coordination delay becomes more expensive than rewriting something that conflicts. Rework is cheap. Waiting is not.</p>
 <p>What has not changed is just as important. Humans must still set direction. All models require humans to define goals and make binding decisions. Irreversible actions (payments, data model changes) still need hard gates. Verification infrastructure is not free. SpaceXSI reportedly spends 70% of tokens on verification <span class="citation" data-cites="tan2026">(<a href="#ref-tan2026" role="doc-biblioref">Tan 2026</a>)</span>. And organisational misalignment kills velocity regardless of tooling.</p>
@@ -243,7 +243,7 @@ div.csl-indent {
 <p><em>The broken assumption: code must be read by humans to be trusted.</em></p>
 <p>You cannot trust a change from another team unless you can verify it automatically. This means a multi-layer system where each layer catches what the layer above misses: API constraints and codebase design (make bad choices hard to express), static analysis and lint rules (deterministic checks that fire on every change), runtime verification (the agent exercises the running application), and formal verification (proving properties about code, now accessible because AI cut the cost of writing proofs).</p>
 <p><strong>Concrete test</strong>: can a change that crosses a team boundary be detected and validated without a human reading the diff? If not, you cannot ship independently yet.</p>
-<p><strong>A note on decision records</strong>: when teams stop reading each other’s code, they need structured records of <em>why</em> decisions were made. David <span class="citation" data-cites="dzhng">(<a href="#ref-dzhng" role="doc-biblioref"><strong>dzhng?</strong></a>)</span>’s formulation: every choice where the spec was silent gets recorded, ranked by confidence. The entries the author is least confident in come first <span class="citation" data-cites="dzhng2026">(<a href="#ref-dzhng2026" role="doc-biblioref"><span class="nocase">@dzhng</span> 2026</a>)</span>. The audit pass must be independent and cannot change the code, because if it could fix things, it would optimise for a clean report instead of an honest one.</p>
+<p><strong>A note on decision records</strong>: when teams stop reading each other’s code, they need structured records of <em>why</em> decisions were made. A common formulation is that every choice where the spec was silent gets recorded, ranked by confidence. The entries the author is least confident in come first. The audit pass must be independent and cannot change the code, because if it could fix things, it would optimise for a clean report instead of an honest one.</p>
 </section>
 <section id="automated-feedback-loops-at-every-latency-level" class="level3">
 <h3 class="anchored" data-anchor-id="automated-feedback-loops-at-every-latency-level">2. Automated Feedback Loops at Every Latency Level</h3>
@@ -308,9 +308,6 @@ div.csl-indent {
 </section>
 
 <div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
-<div id="ref-dzhng2026" class="csl-entry" role="listitem">
-<span class="nocase">@dzhng, David</span>. 2026. <span>“Building Software Factories Without Slop.”</span> <a href="https://x.com/dzhng/status/...">https://x.com/dzhng/status/...</a>
-</div>
 <div id="ref-uber2026" class="csl-entry" role="listitem">
 Engineering, Uber. 2026. <span>“Running a Software Factory Efficiently at Uber Scale.”</span> <a href="https://x.com/UberEng/status/...">https://x.com/UberEng/status/...</a>
 </div>

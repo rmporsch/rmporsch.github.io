@@ -3,6 +3,7 @@ project:
 
 website:
   title: "Robert's Blog"
+  google-analytics: "G-PRN1J3E3JH"
   navbar:
     right:
       - about.qmd
